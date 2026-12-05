@@ -26,6 +26,9 @@
         </ul>
                 <ul class="navbar-nav ms-auto align-items-lg-center">
           {# menu-carrito #}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'ver_carrito' %}">🛒 Carrito ({{ carrito_cantidad }})</a>
+          </li>
           {% if user.is_authenticated %}
           <li class="nav-item"><a class="nav-link" href="{% url 'perfil' %}">👤 {{ user.first_name|default:user.username }}</a></li>
           <li class="nav-item">

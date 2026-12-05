@@ -25,6 +25,9 @@
         <span class="text-danger fw-bold">Agotado</span>
       {% endif %}
     </p>
+    {% if producto.stock > 0 %}
+    <a href="{% url 'agregar_al_carrito' producto.id %}" class="btn btn-success mt-3">🛒 Agregar al carrito</a>
+    {% endif %}
 
     <a href="{% url 'lista_productos' %}" class="btn btn-outline-secondary mt-3">Volver al catálogo</a>
   </div>
