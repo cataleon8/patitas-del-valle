@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mi Perfil{% endblock %}
+
+{% block contenido %}
+<div class="row">
+  <div class="col-md-4 mb-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h4">👤 {{ user.first_name }} {{ user.last_name }}</h2>
+        <p class="text-muted mb-1">@{{ user.username }}</p>
+        <hr>
+        <p class="mb-1"><strong>Correo:</strong> {{ user.email }}</p>
+        <p class="mb-1"><strong>Teléfono:</strong> {{ perfil.telefono|default:"No registrado" }}</p>
+        <p class="mb-1"><strong>Dirección:</strong> {{ perfil.direccion|default:"No registrada" }}</p>
+        <p class="mb-0"><strong>Barrio:</strong> {{ perfil.barrio|default:"No registrado" }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h4 mb-0">🐾 Mis Mascotas</h2>
+      <a href="{% url 'nueva_mascota' %}" class="btn btn-success btn-sm">+ Nueva mascota</a>
+    </div>
+
+    {% if mascotas %}
+      <div class="row g-3">
+        {% for mascota in mascotas %}
+        <div class="col-md-6">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h3 class="h5 card-title mb-1">{{ mascota.nombre }}</h3>
+              <p class="card-text text-muted mb-1">{{ mascota.get_especie_display }} · {{ mascota.raza|default:"Sin raza" }}</p>
+              <p class="card-text small">Edad: {{ mascota.edad_anios }} años</p>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="alert alert-info">Aún no has registrado mascotas. ¡Agrega la primera!</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
