@@ -18,7 +18,8 @@
         <span class="badge etiqueta mb-2">{{ servicio.get_tipo_display }}</span>
         <h2 class="h5 card-title">{{ servicio.nombre }}</h2>
         <p class="card-text small">{{ servicio.descripcion|default:"" }}</p>
-        <p class="precio mb-0">${{ servicio.precio }} <span class="text-muted small">/ {{ servicio.duracion_minutos }} min</span></p>
+        <p class="precio mb-0">${{ servicio.precio }} <span class="text-muted small">/ {{ servicio.duracion_minutos }} min</span></p>        
+        <a href="{% url 'agendar' servicio.id %}" class="btn btn-success btn-sm w-100 mt-3">Agendar cita</a>
       </div>
     </div>
   </div>

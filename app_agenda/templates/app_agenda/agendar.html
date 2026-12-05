@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Agendar Cita{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <h1 class="h3 mb-3">Agendar: {{ servicio.nombre }}</h1>
+    <p class="text-muted">Precio: ${{ servicio.precio }} · Duración: {{ servicio.duracion_minutos }} min</p>
+    
+    {% include 'incluidos/errores.html' %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label" for="mascota_id">¿Para qué mascota es la cita?</label>
+        <select class="form-select" id="mascota_id" name="mascota_id" required>
+          <option value="">Seleccione una mascota</option>
+          {% for m in mascotas %}
+          <option value="{{ m.id }}" {% if datos.mascota_id == m.id|stringformat:"s" %}selected{% endif %}>
+            {{ m.nombre }} ({{ m.get_especie_display }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="fecha_hora">Fecha y hora de la cita</label>
+
+        <input class="form-control" type="datetime-local" id="fecha_hora" name="fecha_hora" value="{{ datos.fecha_hora }}" required>
+        <div class="form-text">Atención de Lunes a Sábado, de 8:00 AM a 6:00 PM.</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="observaciones">Observaciones (opcional)</label>
+        <input class="form-control" type="text" id="observaciones" name="observaciones" value="{{ datos.observaciones }}" placeholder="Ej: Mi perro es nervioso">
+      </div>
+
+      <button class="btn btn-success" type="submit">Agendar cita</button>
+      <a class="btn btn-link" href="{% url 'lista_servicios' %}">Cancelar</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
