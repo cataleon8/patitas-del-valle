@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Confirmar Pedido{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-4">Confirmar Pedido</h1>
+{% include 'incluidos/errores.html' %}
+
+<div class="row">
+  <div class="col-md-7 mb-4">
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label" for="direccion_entrega">Dirección de entrega</label>
+        <input class="form-control" type="text" id="direccion_entrega" name="direccion_entrega" value="{{ perfil.direccion }}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="metodo_pago">Método de pago</label>
+        <select class="form-select" id="metodo_pago" name="metodo_pago">
+          <option value="CONTRAENTREGA">Pago contra entrega</option>
+          <option value="TRANSFERENCIA">Transferencia bancaria</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="notas">Notas adicionales (opcional)</label>
+        <input class="form-control" type="text" id="notas" name="notas" placeholder="Ej: timbre 3 veces">
+      </div>
+      <button type="submit" class="btn btn-success w-100">✅ Confirmar y pagar</button>
+    </form>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Resumen del pedido</h2>
+        <ul class="list-group list-group-flush mb-3">
+          {% for producto, cantidad, subtotal in items %}
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>{{ cantidad }} × {{ producto.nombre }}</span>
+            <span>${{ subtotal }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="d-flex justify-content-between fs-5 fw-bold">
+          <span>Total:</span>
+          <span class="precio">${{ total }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
