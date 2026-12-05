@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Catálogo{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-4">Catálogo de Productos</h1>
+
+<!-- Barra de busqueda y filtros -->
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-6">
+    <input type="text" name="q" class="form-control" placeholder="Buscar producto..." value="{{ busqueda }}">
+  </div>
+  <div class="col-md-4">
+    <select name="categoria" class="form-select">
+      <option value="">Todas las categorías</option>
+      {% for cat in categorias %}
+      <option value="{{ cat.id }}" {% if categoria_actual == cat.id|stringformat:"s" %}selected{% endif %}>
+        {{ cat.nombre }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-success w-100">Filtrar</button>
+  </div>
+</form>
+
+<div class="row g-4">
+  {% for producto in productos %}
+  <div class="col-md-3">
+    <div class="card tarjeta-producto h-100">
+      {% if producto.imagen %}
+        <img src="{{ producto.imagen.url }}" class="card-img-top imagen-producto" alt="{{ producto.nombre }}">
+      {% else %}
+        <div class="sin-imagen">🐾</div>
+      {% endif %}
+      <div class="card-body">
+        <h2 class="h6 card-title">{{ producto.nombre }}</h2>
+        <p class="precio mb-2">${{ producto.precio }}</p>
+        <a href="{% url 'detalle_producto' producto.id %}" class="btn btn-sm btn-outline-success w-100">Ver detalle</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="alert alert-warning">No se encontraron productos con esos criterios.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Servicios{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-4">Nuestros Servicios</h1>
+
+<div class="row g-4">
+  {% for servicio in servicios %}
+  <div class="col-md-4">
+    <div class="card tarjeta-servicio h-100">
+      {% if servicio.imagen %}
+        <img src="{{ servicio.imagen.url }}" class="card-img-top imagen-producto" alt="{{ servicio.nombre }}">
+      {% else %}
+        <div class="sin-imagen">✂️</div>
+      {% endif %}
+      <div class="card-body">
+        <span class="badge etiqueta mb-2">{{ servicio.get_tipo_display }}</span>
+        <h2 class="h5 card-title">{{ servicio.nombre }}</h2>
+        <p class="card-text small">{{ servicio.descripcion|default:"" }}</p>
+        <p class="precio mb-0">${{ servicio.precio }} <span class="text-muted small">/ {{ servicio.duracion_minutos }} min</span></p>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="alert alert-warning">No hay servicios disponibles por ahora.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
