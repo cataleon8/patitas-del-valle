@@ -1,5 +1,6 @@
 from pathlib import Path
 from django.contrib.messages import constants as mensajes
+from django.templatetags.static import static
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -21,6 +22,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'unfold',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -125,4 +127,28 @@ MESSAGE_TAGS = {mensajes.ERROR: "danger"}
 LOGIN_URL = "/usuarios/login/"
 
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
+
+UNFOLD = {
+    "SITE_TITLE": "Patitas del Valle",
+    "SITE_HEADER": "Patitas del Valle",
+    "SITE_SUBHEADER": "Panel de gestión",
+    "SITE_SYMBOL": "pets",  # Ícono de huella (Material Symbols)
+    "COLORS": {
+        "primary": {
+            "50": "240, 253, 244",
+            "100": "220, 252, 231",
+            "200": "187, 247, 208",
+            "300": "134, 239, 172",
+            "400": "74, 222, 128",
+            "500": "34, 197, 94",
+            "600": "22, 163, 74",
+            "700": "21, 128, 61",
+            "800": "22, 101, 52",
+            "900": "20, 83, 45",
+            "950": "5, 46, 22",
+        },
+    },
+}
+
+
 
