@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Página no encontrada{% endblock %}
+
+{% block contenido %}
+<div class="text-center py-5">
+  <h1 class="display-1 fw-bold text-success">404</h1>
+  <h2 class="mb-3">¡Ups! Parece que esta mascota se llevó la página.</h2>
+  <p class="lead text-muted">La dirección que buscas no existe o fue movida.</p>
+  <a href="{% url 'inicio' %}" class="btn btn-success mt-3">Volver al inicio</a>
+</div>
+{% endblock %}
+

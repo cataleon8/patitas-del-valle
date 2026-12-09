@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.core.validators import MinValueValidator
 
 class Categoria(models.Model):
     nombre = models.CharField(max_length=60, unique=True, verbose_name="Nombre de la categoría")
@@ -15,9 +15,17 @@ class Categoria(models.Model):
 
 
 class Producto(models.Model):
+
+    
     nombre = models.CharField(max_length=120)
     descripcion = models.TextField(blank=True, verbose_name="Descripción")
-    precio = models.DecimalField(max_digits=10, decimal_places=2)
+
+    precio = models.DecimalField(
+        max_digits=10, 
+        decimal_places=2, 
+        validators=[MinValueValidator(0.01, message="El precio debe ser mayor a cero.")]
+    )
+    
     stock = models.PositiveIntegerField(default=0, verbose_name="Unidades en inventario")
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, verbose_name="Categoría")
     imagen = models.ImageField(upload_to="productos/", blank=True)
@@ -26,6 +34,7 @@ class Producto(models.Model):
 
     class Meta:
         ordering = ["nombre"]
+
 
     def __str__(self):
         return self.nombre
@@ -41,14 +50,23 @@ class Servicio(models.Model):
     nombre = models.CharField(max_length=120)
     tipo = models.CharField(max_length=12, choices=TIPOS)
     descripcion = models.TextField(blank=True, verbose_name="Descripción")
-    precio = models.DecimalField(max_digits=10, decimal_places=2)
+
+     # Agregamos el validador aquí:
+    precio = models.DecimalField(
+        max_digits=10, 
+        decimal_places=2, 
+        validators=[MinValueValidator(0.01, message="El precio debe ser mayor a cero.")]
+    )
+    
+    #precio = models.DecimalField(max_digits=10, decimal_places=2)
     duracion_minutos = models.PositiveIntegerField(default=60, verbose_name="Duración (minutos)")
     imagen = models.ImageField(upload_to="servicios/", blank=True)
     activo = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["tipo", "nombre"]
-
+    
+        
     def __str__(self):
         return f"{self.nombre} ({self.get_tipo_display()})"
 
