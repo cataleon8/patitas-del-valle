@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# Solo para ejecutar las pruebas y generar el informe CSV
+pytest==9.2.0
+pytest-django==4.14.0

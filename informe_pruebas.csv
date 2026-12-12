@@ -1,0 +1,10 @@
+﻿Aplicación;Archivo;Clase;Prueba;Estado;Duración (s);Mensaje;Detalle;Fecha ejecución
+app_catalogo;app_catalogo/tests.py;ProductoModelTest;test_precio_negativo_lanza_error;PASÓ;0,350;;;2026-12-11 14:03:05
+app_catalogo;app_catalogo/tests.py;ProductoModelTest;test_relacion_categoria_producto;PASÓ;0,003;;;2026-12-11 14:03:05
+app_catalogo;app_catalogo/tests.py;ProductoModelTest;test_str_devuelve_el_nombre;PASÓ;0,004;;;2026-12-11 14:03:05
+app_pedidos;app_pedidos/tests.py;CarritoTest;test_agregar_al_carrito_guarda_en_sesion;PASÓ;0,651;;;2026-12-11 14:03:06
+app_pedidos;app_pedidos/tests.py;CarritoTest;test_ver_carrito_calcula_total;PASÓ;0,263;;;2026-12-11 14:03:06
+app_pedidos;app_pedidos/tests.py;PedidoTest;test_subtotal_detalle_pedido;PASÓ;0,198;;;2026-12-11 14:03:06
+app_usuarios;app_usuarios/tests.py;RegistroTest;test_contrasenas_no_coinciden;PASÓ;0,363;;;2026-12-11 14:03:10
+app_usuarios;app_usuarios/tests.py;RegistroTest;test_correo_invalido;PASÓ;0,014;;;2026-12-11 14:03:10
+app_usuarios;app_usuarios/tests.py;RegistroTest;test_perfil_requiere_login;PASÓ;0,031;;;2026-12-11 14:03:10
