@@ -27,7 +27,7 @@
       <div class="mb-3">
         <label class="form-label" for="fecha_hora">Fecha y hora de la cita</label>
 
-        <input class="form-control" type="datetime-local" id="fecha_hora" name="fecha_hora" value="{{ datos.fecha_hora }}" required>
+        <input class="form-control" type="datetime-local" id="fecha_hora" name="fecha_hora" value="{{ datos.fecha_hora }}" min="{{ min_fecha_hora }}" required>
         <div class="form-text">Atención de Lunes a Sábado, de 8:00 AM a 6:00 PM.</div>
       </div>
 
@@ -41,5 +41,33 @@
     </form>
   </div>
 </div>
+
+<script>
+  (function () {
+    const campo = document.getElementById("fecha_hora");
+    if (!campo) return;
+
+    function validarFecha() {
+      if (campo.value && campo.min && campo.value < campo.min) {
+        campo.setCustomValidity("No se puede agendar una cita para una fecha u hora anterior a la actual.");
+      } else {
+        campo.setCustomValidity("");
+      }
+    }
+
+    function actualizarMinimo() {
+      // se recalcula con la hora actual para que el mínimo no quede desactualizado
+      const ahora = new Date();
+      const desfase = ahora.getTimezoneOffset() * 60000;
+      campo.min = new Date(ahora.getTime() - desfase).toISOString().slice(0, 16);
+      validarFecha();
+    }
+
+    actualizarMinimo();
+    campo.addEventListener("focus", actualizarMinimo);
+    campo.addEventListener("input", validarFecha);
+    campo.addEventListener("change", validarFecha);
+  })();
+</script>
 {% endblock %}
 

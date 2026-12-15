@@ -1,10 +1,3 @@
-"""Verifica que su sitio publicado responde bien y guarda la evidencia en verificacion_sitio.csv.
-
-Uso:
-    python verificar_sitio.py https://su-servicio.onrender.com
-
-La primera visita puede tardar cerca de un minuto si el servicio gratuito estaba dormido: es normal.
-"""
 import csv
 import sys
 import time
@@ -16,7 +9,7 @@ if len(sys.argv) != 2:
     sys.exit(2)
 
 base = sys.argv[1].rstrip("/")
-# (dirección, código esperado, descripción)
+# (direccion, codigo esperado, descripcion)
 PRUEBAS = [
     ("/", 200, "Página de inicio"),
     ("/catalogo/", 200, "Catálogo de productos"),

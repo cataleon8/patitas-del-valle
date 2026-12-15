@@ -1,5 +1,8 @@
 -r requirements.txt
 
-# Solo para ejecutar las pruebas y generar el informe CSV
+# cata recuerda q una buena practica es dejar este archivo como dependedncias
+# para mi, q soy la q hace las pruebas, para no dejar estas en el requirements de produccion
 pytest==9.2.0
 pytest-django==4.14.0
+
+

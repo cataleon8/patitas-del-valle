@@ -23,6 +23,9 @@ def agendar(request, servicio_id):
     errores = []
     datos = {}
 
+    # fecha y hora mínima para el campo del formulario (evita elegir fechas pasadas)
+    min_fecha_hora = timezone.localtime().strftime("%Y-%m-%dT%H:%M")
+
     if request.method == "POST":
         datos["mascota_id"] = request.POST.get("mascota_id", "")
         datos["fecha_hora"] = request.POST.get("fecha_hora", "")
@@ -71,6 +74,7 @@ def agendar(request, servicio_id):
         "mascotas": mascotas,
         "errores": errores,
         "datos": datos,
+        "min_fecha_hora": min_fecha_hora,
     })
 
 
