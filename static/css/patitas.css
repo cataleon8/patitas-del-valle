@@ -1,35 +1,58 @@
-/* Estilos propios de Patitas del Valle; se suman a Bootstrap. */
+/* Estilos propios de Patitas del Valle; se suman a Bootstrap.
+   Paleta pastel: rosa, menta y lavanda. */
+
 body {
-  background-color: #fbf7f2;
+  background-color: #fff8fb;
+  color: #4d4052;
 }
 
+/* Barra de navegación */
 .barra-patitas {
-  background-color: #2f5d50;
+  background-color: #f7d6e3;
+  box-shadow: 0 2px 12px rgba(178, 94, 134, 0.10);
+
+  /* Variables de Bootstrap para que los enlaces se lean bien sobre el pastel */
+  --bs-navbar-color: #6b5866;
+  --bs-navbar-hover-color: #b25e86;
+  --bs-navbar-active-color: #4d4052;
+  --bs-navbar-brand-color: #4d4052;
+  --bs-navbar-brand-hover-color: #b25e86;
 }
 
+/* Portada del inicio */
 .portada {
-  background: linear-gradient(135deg, #2f5d50, #6aa390);
-  color: #ffffff;
+  background: linear-gradient(135deg, #fbe0ea 0%, #e8e1f8 50%, #d9efe7 100%);
+  color: #4d4052;
   border-radius: 1rem;
   padding: 3rem 2rem;
+  box-shadow: 0 10px 26px rgba(178, 94, 134, 0.10);
 }
 
+.portada h1 {
+  font-weight: 700;
+}
+
+/* Tarjetas de productos y servicios */
 .tarjeta-producto,
 .tarjeta-servicio {
-  border: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: transform 0.15s ease;
+  border: 1px solid #f4dfe9;
+  border-radius: 0.9rem;
+  background-color: #fffdfe;
+  box-shadow: 0 4px 14px rgba(178, 94, 134, 0.07);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden;
 }
 
 .tarjeta-producto:hover,
 .tarjeta-servicio:hover {
   transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(178, 94, 134, 0.12);
 }
 
 .imagen-producto {
   height: 180px;
   object-fit: cover;
-  background-color: #e8efe9;
+  background-color: #f9e8f0;
 }
 
 .sin-imagen {
@@ -38,21 +61,89 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 3rem;
-  background-color: #e8efe9;
+  background-color: #f9e8f0;
 }
 
 .precio {
-  color: #2f5d50;
+  color: #b25e86;
   font-weight: 700;
 }
 
 .etiqueta {
-  background-color: #2f5d50;
-  color: #ffffff;
+  background-color: #e4dcf7;
+  color: #5b4a72;
   font-weight: 500;
 }
 
 .pie-patitas {
-  background-color: #2f5d50;
-  color: #e8efe9;
+  background-color: #d9efe7;
+  color: #52635c;
+}
+
+/* Botones "success" en versión pastel (menta) */
+.btn-success {
+  --bs-btn-color: #325246;
+  --bs-btn-bg: #c6e7d8;
+  --bs-btn-border-color: #c6e7d8;
+  --bs-btn-hover-color: #274238;
+  --bs-btn-hover-bg: #b2ddca;
+  --bs-btn-hover-border-color: #b2ddca;
+  --bs-btn-focus-shadow-rgb: 198, 231, 216;
+  --bs-btn-active-color: #274238;
+  --bs-btn-active-bg: #9fd2bc;
+  --bs-btn-active-border-color: #9fd2bc;
+  --bs-btn-disabled-color: #7a8f85;
+  --bs-btn-disabled-bg: #dcf0e7;
+  --bs-btn-disabled-border-color: #dcf0e7;
+}
+
+/* Textos y badges de estado */
+.text-success {
+  color: #4e8a6e !important;
+}
+
+.badge.bg-success {
+  background-color: #d5eee2 !important;
+  color: #3c6b55 !important;
+}
+
+.badge.bg-primary {
+  background-color: #dde5fa !important;
+  color: #465a8a !important;
+}
+
+/* Formularios con foco pastel */
+.form-control:focus,
+.form-select:focus {
+  border-color: #e7b9cd;
+  box-shadow: 0 0 0 0.2rem rgba(238, 183, 204, 0.25);
+}
+
+/* Mensajes */
+.alert {
+  border-radius: 0.8rem;
+}
+
+.alert-success {
+  background-color: #e3f4eb;
+  border-color: #c8e8d8;
+  color: #38634e;
+}
+
+.alert-danger {
+  background-color: #fbe3e8;
+  border-color: #f4c9d4;
+  color: #8a3b52;
+}
+
+.alert-warning {
+  background-color: #fdf1d9;
+  border-color: #f7e0b3;
+  color: #7a5a1f;
+}
+
+.alert-info {
+  background-color: #e2edfb;
+  border-color: #c7dcf5;
+  color: #35587f;
 }
