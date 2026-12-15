@@ -1,1 +1,3 @@
 *.sh text eol=lf
+
+# recordar usarlo para evitar problemas con mis entorno de linux

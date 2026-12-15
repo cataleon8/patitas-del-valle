@@ -21,8 +21,8 @@ class AgendarCitaTest(TestCase):
 
     def test_formulario_incluye_fecha_minima_actual(self):
         response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-        self.assertRegex(
+        self.assertEqual(response.status_code, 200) ## aassert equal es para verificar que la respuesta sea 200
+        self.assertRegex( # el assertregex sirve para verificar q una cadena cumple con el formato o patron
             response.content.decode(),
             r'type="datetime-local"[^>]*min="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}"',
         )
@@ -34,13 +34,13 @@ class AgendarCitaTest(TestCase):
             "fecha_hora": fecha_pasada,
             "observaciones": "",
         })
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 200) 
         self.assertContains(response, "La fecha y hora debe ser en el futuro.")
         self.assertEqual(Cita.objects.count(), 0)
 
     def test_agendar_fecha_futura_valida(self):
         fecha = timezone.localtime() + timedelta(days=1)
-        while fecha.weekday() == 6:  # evitar domingo
+        while fecha.weekday() == 6:  # para evitar domingo
             fecha += timedelta(days=1)
         fecha = fecha.replace(hour=10, minute=0, second=0, microsecond=0)
 
