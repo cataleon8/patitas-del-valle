@@ -23,7 +23,6 @@ def agendar(request, servicio_id):
     errores = []
     datos = {}
 
-    # fecha y hora mínima para el campo del formulario (evita elegir fechas pasadas)
     min_fecha_hora = timezone.localtime().strftime("%Y-%m-%dT%H:%M")
 
     if request.method == "POST":
@@ -41,7 +40,6 @@ def agendar(request, servicio_id):
             errores.append("Debe seleccionar la fecha y hora de la cita.")
         else:
             try:
-                # el navegador envia "2026-12-31T14:30". Lo convertimos a objeto datetime.
                 fecha_hora_naive = datetime.fromisoformat(datos["fecha_hora"])
                 # Lo hacemos "aware" es para consciente de la zona horaria que es 
                 fecha_hora = timezone.make_aware(fecha_hora_naive)

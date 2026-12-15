@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
 # Ejecuta las pruebas de cada app_* y genera los XML + el informe CSV.
 #
-# Uso:
-#   ./ejecutar_pruebas.sh
-#
-# Requiere el entorno virtual en ./vpatitas (o define PYTHON=...).
 
 set -u
 
@@ -28,18 +24,18 @@ for app in "${APPS[@]}"; do
     archivo="$app/tests.py"
 
     if [ ! -f "$archivo" ]; then
-        echo "Aviso: no existe $archivo, se omite."
+        echo "aviso: no existe $archivo, se omite."
         continue
     fi
 
     echo
-    echo "== Pruebas de $app =="
+    echo "== pruebas de $app =="
     "$PYTHON" -m pytest "$archivo" --junitxml="reportes/$app.xml" -q
     codigo=$?
 
     case "$codigo" in
         0) ;;
-        5) echo "   Aviso: $archivo no contiene pruebas." ;;
+        5) echo "   aviso: $archivo no contieneee pruebas." ;;
         *)
             echo "   Las pruebas de $app terminaron con código $codigo." >&2
             fallos=1
@@ -48,7 +44,7 @@ for app in "${APPS[@]}"; do
 done
 
 echo
-echo "== Generando informe CSV =="
+echo "== generando informe CSV =="
 "$PYTHON" a_csv.py reportes/ informe_pruebas.csv || exit 1
 
 if [ "$fallos" -ne 0 ]; then
