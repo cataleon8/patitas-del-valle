@@ -57,13 +57,17 @@ def agendar(request, servicio_id):
 
         # si todo esta bien, guardamos la cita
         if not errores:
-            Cita.objects.create(
+            cita = Cita.objects.create(
                 cliente=request.user,
                 mascota=mascota,
                 servicio=servicio,
                 fecha_hora=fecha_hora,
                 observaciones=datos["observaciones"],
             )
+            # guardamos el id de la cita en la sesión para mostrarla en el carrito
+            servicios = request.session.get("servicios_carrito", [])
+            servicios.append(cita.id)
+            request.session["servicios_carrito"] = servicios
             messages.success(request, f"¡Cita agendada con éxito para {mascota.nombre}!")
             return redirect("mis_citas")
 
@@ -83,14 +87,19 @@ def mis_citas(request):
 
 
 @login_required
-@require_POST # solo permite cancelar mediante el envío de un formulario (POST) super importante
+@require_POST # solo permite cancelar mediante el envio de un formulario (POST) super importante
 def cancelar_cita(request, cita_id):
-    # get_object_or_404 asegura que el usuario solo pueda cancelar sus propias citas
+    # get_object_or_404 asegura que el usuario solo pueda cancelar sus propias citas con el request.user
     cita = get_object_or_404(Cita, id=cita_id, cliente=request.user)
     
     if cita.estado in ["SOLICITADA", "CONFIRMADA"]:
         cita.estado = "CANCELADA"
         cita.save()
+        # si la cita estaba en el carrito, la quitamos
+        servicios = request.session.get("servicios_carrito", [])
+        if cita.id in servicios:
+            servicios.remove(cita.id)
+            request.session["servicios_carrito"] = servicios
         messages.warning(request, "La cita fue cancelada exitosamente.")
     else:
         messages.error(request, "Esta cita ya no se puede cancelar.")

@@ -5,9 +5,11 @@
 {% block contenido %}
 <h1 class="h3 mb-4">🛒 Mi Carrito de Compras</h1>
 
-{% if items %}
+{% if items or servicios %}
 <div class="row">
   <div class="col-lg-8">
+    {% if items %}
+    <h2 class="h5">Productos</h2>
     <form method="post" action="{% url 'actualizar_carrito' %}">
       {% csrf_token %}
       <table class="table align-middle">
@@ -39,6 +41,37 @@
       <button type="submit" class="btn btn-outline-secondary btn-sm">Actualizar cantidades</button>
       <a href="{% url 'vaciar_carrito' %}" class="btn btn-outline-danger btn-sm">Vaciar carrito</a>
     </form>
+    {% endif %}
+
+    {% if servicios %}
+    <h2 class="h5 mt-4">Servicios agendados</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Servicio</th>
+            <th>Mascota</th>
+            <th>Fecha de la cita</th>
+            <th>Precio</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cita in servicios %}
+          <tr>
+            <td>{{ cita.servicio.nombre }}</td>
+            <td>{{ cita.mascota.nombre }}</td>
+            <td>{{ cita.fecha_hora|date:"d/m/Y H:i" }}</td>
+            <td>${{ cita.servicio.precio }}</td>
+            <td>
+              <a href="{% url 'quitar_servicio_carrito' cita.id %}" class="btn btn-sm btn-outline-danger">Quitar</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
   </div>
 
   <div class="col-lg-4">
@@ -50,8 +83,8 @@
           <span>Total:</span>
           <strong class="precio fs-4">${{ total }}</strong>
         </div>
-        <a href="{% url 'confirmar_pedido' %}" class="btn btn-success w-100 mt-3">Confirmar pedido</a>      
-        </div>
+        <a href="{% url 'confirmar_pedido' %}" class="btn btn-success w-100 mt-3">Confirmar pedido</a>
+      </div>
     </div>
   </div>
 </div>
@@ -61,4 +94,3 @@
 </div>
 {% endif %}
 {% endblock %}
-

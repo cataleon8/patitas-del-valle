@@ -12,7 +12,7 @@
       {% csrf_token %}
       <div class="mb-3">
         <label class="form-label" for="direccion_entrega">Dirección de entrega</label>
-        <input class="form-control" type="text" id="direccion_entrega" name="direccion_entrega" value="{{ perfil.direccion }}" required>
+        <input class="form-control" type="text" id="direccion_entrega" name="direccion_entrega" value="{{ perfil.direccion }}" {% if items %}required{% endif %}>
       </div>
       <div class="mb-3">
         <label class="form-label" for="metodo_pago">Método de pago</label>
@@ -38,6 +38,15 @@
           <li class="list-group-item d-flex justify-content-between px-0">
             <span>{{ cantidad }} × {{ producto.nombre }}</span>
             <span>${{ subtotal }}</span>
+          </li>
+          {% endfor %}
+          {% for cita in servicios %}
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span>
+              {{ cita.servicio.nombre }}
+              <div class="small text-muted">{{ cita.mascota.nombre }} · {{ cita.fecha_hora|date:"d/m/Y H:i" }}</div>
+            </span>
+            <span>${{ cita.servicio.precio }}</span>
           </li>
           {% endfor %}
         </ul>

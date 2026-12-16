@@ -1,7 +1,12 @@
+from datetime import timedelta
+
 from django.test import TestCase, Client
 from django.contrib.auth.models import User
 from django.urls import reverse
-from app_catalogo.models import Categoria, Producto
+from django.utils import timezone
+from app_agenda.models import Cita
+from app_catalogo.models import Categoria, Producto, Servicio
+from app_usuarios.models import Mascota
 from .models import Pedido, DetallePedido
 
 
@@ -53,4 +58,87 @@ class PedidoTest(TestCase):
         )
         # el subtotal debería ser 40.000
         self.assertEqual(detalle.subtotal, 40000)
+
+
+class ServiciosEnCarritoTest(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(username="cliente2", password="Clave123#")
+        self.mascota = Mascota.objects.create(propietario=self.user, nombre="Michi")
+        self.servicio = Servicio.objects.create(nombre="Consulta veterinaria", tipo="VETERINARIA", precio=60000)
+        self.client.login(username="cliente2", password="Clave123#")
+        self.cita = Cita.objects.create(
+            cliente=self.user,
+            mascota=self.mascota,
+            servicio=self.servicio,
+            fecha_hora=timezone.localtime() + timedelta(days=1),
+        )
+
+    def test_ver_carrito_muestra_servicio_agendado(self):
+        session = self.client.session
+        session["servicios_carrito"] = [self.cita.id]
+        session.save()
+
+        response = self.client.get(reverse("ver_carrito"))
+        self.assertContains(response, self.servicio.nombre)
+        self.assertContains(response, self.mascota.nombre)
+        self.assertContains(response, "60000")  # el total incluye el servicio
+
+    def test_quitar_servicio_del_carrito_cancela_cita(self):
+        session = self.client.session
+        session["servicios_carrito"] = [self.cita.id]
+        session.save()
+
+        response = self.client.get(reverse("quitar_servicio_carrito", args=[self.cita.id]))
+        self.assertRedirects(response, reverse("ver_carrito"))
+        self.assertEqual(self.client.session["servicios_carrito"], [])
+        self.cita.refresh_from_db()
+        self.assertEqual(self.cita.estado, "CANCELADA")
+
+    def test_confirmar_pedido_solo_con_servicio(self):
+        session = self.client.session
+        session["servicios_carrito"] = [self.cita.id]
+        session.save()
+
+        response = self.client.post(reverse("confirmar_pedido"), {
+            "direccion_entrega": "",
+            "metodo_pago": "CONTRAENTREGA",
+            "notas": "",
+        })
+
+        pedido = Pedido.objects.get()
+        self.assertRedirects(response, reverse("detalle_pedido", args=[pedido.id]))
+        self.assertEqual(pedido.total, self.servicio.precio)
+
+        detalle = pedido.detalles.get()
+        self.assertEqual(detalle.servicio, self.servicio)
+        self.assertEqual(detalle.cita, self.cita)
+        self.assertIsNone(detalle.producto)
+        self.assertEqual(self.client.session["servicios_carrito"], [])
+
+    def test_confirmar_pedido_con_producto_y_servicio(self):
+        categoria = Categoria.objects.create(nombre="Alimento")
+        producto = Producto.objects.create(nombre="Croquetas", categoria=categoria, precio=40000, stock=5)
+        session = self.client.session
+        session["carrito"] = {str(producto.id): 2}
+        session["servicios_carrito"] = [self.cita.id]
+        session.save()
+
+        response = self.client.post(reverse("confirmar_pedido"), {
+            "direccion_entrega": "Calle 10 #5-20",
+            "metodo_pago": "TRANSFERENCIA",
+            "notas": "",
+        })
+
+        pedido = Pedido.objects.get()
+        self.assertRedirects(response, reverse("detalle_pedido", args=[pedido.id]))
+        self.assertEqual(pedido.total, 40000 * 2 + 60000)
+        self.assertEqual(pedido.detalles.count(), 2)
+        self.assertEqual(pedido.detalles.get(producto=producto).cantidad, 2)
+        self.assertEqual(pedido.detalles.get(servicio=self.servicio).cita, self.cita)
+
+        producto.refresh_from_db()
+        self.assertEqual(producto.stock, 3)
+        self.assertEqual(self.client.session["carrito"], {})
+        self.assertEqual(self.client.session["servicios_carrito"], [])
 

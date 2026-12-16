@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.db import models
-
 from app_catalogo.models import Servicio
 from app_usuarios.models import Mascota
 

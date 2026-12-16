@@ -24,11 +24,11 @@
   <div class="col-md-8">
     <div class="card shadow-sm">
       <div class="card-body">
-        <h2 class="h6 text-muted mb-3">Productos</h2>
+        <h2 class="h6 text-muted mb-3">Productos y servicios</h2>
         <table class="table table-sm">
           <thead>
             <tr>
-              <th>Producto</th>
+              <th>Producto / Servicio</th>
               <th>Cantidad</th>
               <th>Precio Unit.</th>
               <th>Subtotal</th>
@@ -37,7 +37,15 @@
           <tbody>
             {% for detalle in pedido.detalles.all %}
             <tr>
-              <td>{{ detalle.nombre_producto }}</td>
+              <td>
+                {{ detalle.nombre_producto }}
+                {% if detalle.servicio %}
+                  <span class="badge bg-info text-dark">Servicio</span>
+                  {% if detalle.cita %}
+                  <div class="small text-muted">{{ detalle.cita.mascota.nombre }} · {{ detalle.cita.fecha_hora|date:"d/m/Y H:i" }}</div>
+                  {% endif %}
+                {% endif %}
+              </td>
               <td>{{ detalle.cantidad }}</td>
               <td>${{ detalle.precio_unitario }}</td>
               <td>${{ detalle.subtotal }}</td>

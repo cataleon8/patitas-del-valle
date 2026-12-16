@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "app_catalogo",
     "app_pedidos",
     "app_agenda",
+    
 ]
 
 MIDDLEWARE = [

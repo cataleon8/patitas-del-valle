@@ -51,3 +51,6 @@ class AgendarCitaTest(TestCase):
         })
         self.assertRedirects(response, reverse("mis_citas"))
         self.assertEqual(Cita.objects.count(), 1)
+
+        cita = Cita.objects.get()
+        self.assertIn(cita.id, self.client.session["servicios_carrito"])

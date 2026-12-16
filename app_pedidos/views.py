@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.db import transaction
 from django.contrib.auth.decorators import login_required
+from app_agenda.models import Cita
 from app_catalogo.models import Producto
 from app_usuarios.models import Perfil
 from .models import Pedido, DetallePedido  
@@ -15,8 +16,20 @@ def obtener_carrito(request):
 def guardar_carrito(request, carrito):
     """Guarda el diccionario del carrito en la sesión."""
     request.session["carrito"] = carrito
-    request.session.modified = True # le dice a Django que guarde el cambio
+    request.session.modified = True # es para guardar los cambios 
 
+
+
+def obtener_servicios_carrito(request):
+    """Devuelve las citas agendadas que están en el carrito."""
+    if not request.user.is_authenticated:
+        return []
+    ids = request.session.get("servicios_carrito", [])
+    return list(
+        Cita.objects.select_related("servicio", "mascota")
+        .filter(id__in=ids, cliente=request.user)
+        .exclude(estado="CANCELADA")
+    )
 
 
 def ver_carrito(request):
@@ -34,14 +47,23 @@ def ver_carrito(request):
             "subtotal": subtotal,
         })
 
-    return render(request, "app_pedidos/carrito.html", {"items": items, "total": total})
+    # servicios agendados guardados en la sesión
+    servicios = obtener_servicios_carrito(request)
+    for cita in servicios:
+        total += cita.servicio.precio
+
+    return render(request, "app_pedidos/carrito.html", {
+        "items": items,
+        "servicios": servicios,
+        "total": total,
+    })
 
 
 def agregar_al_carrito(request, producto_id):
     producto = get_object_or_404(Producto, id=producto_id)
     carrito = obtener_carrito(request)
     
-    # las llaves de la sesion siempre son texto (string)
+    # recordar las llaves de la sesion siempre son texto (string)
     producto_id_str = str(producto.id)
     
     # ssi ya esta en el carrito, suma 1. si no lo crea con cantidad 1
@@ -79,8 +101,23 @@ def quitar_del_carrito(request, producto_id):
     return redirect("ver_carrito")
 
 
+def quitar_servicio_carrito(request, cita_id):
+    # al quitar el servicio del carrito también cancelamos la cita
+    cita = get_object_or_404(Cita, id=cita_id, cliente=request.user)
+    if cita.estado in ["SOLICITADA", "CONFIRMADA"]:
+        cita.estado = "CANCELADA"
+        cita.save()
+
+    servicios = request.session.get("servicios_carrito", [])
+    if cita_id in servicios:
+        servicios.remove(cita_id)
+        request.session["servicios_carrito"] = servicios
+    return redirect("ver_carrito")
+
+
 def vaciar_carrito(request):
     request.session["carrito"] = {}
+    request.session["servicios_carrito"] = []
     request.session.modified = True
     messages.warning(request, "Carrito vaciado.")
     return redirect("ver_carrito")
@@ -89,7 +126,8 @@ def vaciar_carrito(request):
 @login_required
 def confirmar_pedido(request):
     carrito = obtener_carrito(request)
-    if not carrito:
+    servicios = obtener_servicios_carrito(request)
+    if not carrito and not servicios:
         messages.warning(request, "Tu carrito está vacío.")
         return redirect("ver_carrito")
 
@@ -116,6 +154,10 @@ def confirmar_pedido(request):
     if error_stock:
         return redirect("ver_carrito")
 
+    # sumamos los servicios agendados al total
+    for cita in servicios:
+        total += cita.servicio.precio
+
     perfil_cliente, _ = Perfil.objects.get_or_create(usuario=request.user)
     errores = []
 
@@ -124,7 +166,8 @@ def confirmar_pedido(request):
         metodo_pago = request.POST.get("metodo_pago", "CONTRAENTREGA")
         notas = request.POST.get("notas", "").strip()
 
-        if not direccion:
+        # La dirección solo es obligatoria si hay productos para enviar
+        if items_a_comprar and not direccion:
             errores.append("La dirección de entrega es obligatoria.")
         
         if not errores:
@@ -133,7 +176,7 @@ def confirmar_pedido(request):
                 pedido = Pedido.objects.create(
                     cliente=request.user,
                     total=total,
-                    direccion_entrega=direccion,
+                    direccion_entrega=direccion or "No aplica (servicio)",
                     metodo_pago=metodo_pago,
                     notas=notas,
                 )
@@ -147,12 +190,24 @@ def confirmar_pedido(request):
                         precio_unitario=producto.precio,
                         cantidad=cantidad,
                     )
-                    # Descontamos el stock
+                    # descontamos el stock
                     producto.stock -= cantidad
                     producto.save()
 
+                # Guardamos también los servicios agendados en el pedido
+                for cita in servicios:
+                    DetallePedido.objects.create(
+                        pedido=pedido,
+                        servicio=cita.servicio,
+                        cita=cita,
+                        nombre_producto=cita.servicio.nombre,
+                        precio_unitario=cita.servicio.precio,
+                        cantidad=1,
+                    )
+
 #vaciar el carrito
             request.session["carrito"] = {}
+            request.session["servicios_carrito"] = []
             request.session.modified = True
             
             messages.success(request, f"¡Pedido #{pedido.id} confirmado con éxito!")
@@ -160,6 +215,7 @@ def confirmar_pedido(request):
 
     return render(request, "app_pedidos/confirmar_pedido.html", {
         "items": items_a_comprar,
+        "servicios": servicios,
         "total": total,
         "perfil": perfil_cliente,
         "errores": errores,
